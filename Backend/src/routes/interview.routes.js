@@ -1,18 +1,28 @@
 const express = require("express");
+const { rateLimit } = require("express-rate-limit");
 const authMiddleware = require("../middlewares/auth.middleware");
 const {
   generateInterviewReportController,
   getInterviewReportByIdController,
-  getAllInterviewReportsController, // Add this if you have it
+  getAllInterviewReportsController,
 } = require("../controllers/interview.controller");
 const upload = require("../middlewares/file.middleware");
 
 const interviewRouter = express.Router();
 
+const aiReportLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "AI report generation limit reached. Please try again later." },
+});
+
 // POST - Generate interview report
 interviewRouter.post(
   "/",
   authMiddleware.authUser,
+  aiReportLimiter,
   upload.single("resume"),
   generateInterviewReportController,
 );

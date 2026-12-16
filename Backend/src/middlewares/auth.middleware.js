@@ -6,16 +6,16 @@ async function authUser(req, res, next) {
   if (!token) {
     return res.status(401).json({ message: "Token Not Provided" });
   }
-  const isBlackListed = await blackListTokenModel.findOne({ token });
-
-  if (isBlackListed) {
-    return res.status(401).json({ message: "Token is Invalid" });
-  }
 
   try {
+    const isBlackListed = await blackListTokenModel.findOne({ token });
+    if (isBlackListed) {
+      return res.status(401).json({ message: "Token is Invalid" });
+    }
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
-    next();
+    return next();
   } catch (err) {
     return res.status(401).json({ message: "Unauthorized" });
   }

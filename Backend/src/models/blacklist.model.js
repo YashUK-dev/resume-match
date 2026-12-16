@@ -6,9 +6,11 @@ const blackListTokenSchema = new mongoose.Schema(
       type: String,
       required: [true, "Token is required"],
     },
-  },
-  {
-    timestamps: true,
+    createdAt: {
+      type: Date,
+      default: Date.now,
+      expires: 86400, // Auto-delete after 24 hours (matches JWT 1d expiry)
+    },
   },
 );
 const blackListTokenModel = mongoose.model(

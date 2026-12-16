@@ -1,13 +1,40 @@
+const mongoose = require("mongoose");
+const { z } = require("zod");
 const pdfParse = require("pdf-parse");
 const generateInterviewReport = require("../services/ai.service");
 const interviewReportModel = require("../models/interviewReport.model");
 
+const reportInputSchema = z.object({
+  jobDescription: z
+    .string()
+    .trim()
+    .min(10, "Job description is too short")
+    .max(15000, "Job description is too long"),
+  selfDescription: z
+    .string()
+    .trim()
+    .max(5000, "Self description is too long")
+    .optional()
+    .default(""),
+});
+
 async function generateInterviewReportController(req, res) {
   try {
+    if (!req.file) {
+      return res.status(400).json({ message: "Resume PDF file is required" });
+    }
+
+    const parsed = reportInputSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        message: parsed.error.issues[0]?.message || "Invalid input",
+      });
+    }
+
+    const { selfDescription, jobDescription } = parsed.data;
     const resumeContent = await new pdfParse.PDFParse(
       Uint8Array.from(req.file.buffer),
     ).getText();
-    const { selfDescription, jobDescription } = req.body;
 
     const interViewReportByAi = await generateInterviewReport({
       resume: resumeContent.text,
@@ -23,14 +50,15 @@ async function generateInterviewReportController(req, res) {
       ...interViewReportByAi,
     });
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "Interview report generated successfully.",
       interviewReport,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Error generating interview report:", error);
+    return res.status(500).json({
       message: "Error generating interview report",
-      error: error.message,
+      ...(process.env.NODE_ENV !== "production" && { error: error.message }),
     });
   }
 }
@@ -39,6 +67,9 @@ async function generateInterviewReportController(req, res) {
 async function getInterviewReportByIdController(req, res) {
   try {
     const { interviewId } = req.params;
+    if (!mongoose.isValidObjectId(interviewId)) {
+      return res.status(400).json({ message: "Invalid interview report ID" });
+    }
 
     const interviewReport = await interviewReportModel.findOne({
       _id: interviewId,
@@ -51,14 +82,15 @@ async function getInterviewReportByIdController(req, res) {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Interview report fetched successfully",
       interviewReport,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Error fetching interview report:", error);
+    return res.status(500).json({
       message: "Error fetching interview report",
-      error: error.message,
+      ...(process.env.NODE_ENV !== "production" && { error: error.message }),
     });
   }
 }
@@ -79,14 +111,15 @@ async function getAllInterviewReportsController(req, res) {
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       message: "Interview reports fetched successfully",
       interviewReports,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Error fetching interview reports:", error);
+    return res.status(500).json({
       message: "Error fetching interview reports",
-      error: error.message,
+      ...(process.env.NODE_ENV !== "production" && { error: error.message }),
     });
   }
 }
