@@ -105,15 +105,9 @@ async function getAllInterviewReportsController(req, res) {
         "-resume -selfDescription -jobDescription -__v -technicalQuestions -behaviouralQuestions -skillGaps -prepPlan",
       );
 
-    if (!interviewReports || interviewReports.length === 0) {
-      return res.status(404).json({
-        message: "No interview reports found.",
-      });
-    }
-
     return res.status(200).json({
       message: "Interview reports fetched successfully",
-      interviewReports,
+      interviewReports: interviewReports || [],
     });
   } catch (error) {
     console.error("Error fetching interview reports:", error);

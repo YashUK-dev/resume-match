@@ -39,7 +39,7 @@ const useInterview = () => {
       setLoading(false);
     }
 
-    return response.interviewReport;
+    return response?.interviewReport ?? null;
   };
 
   const getReportById = async (interviewId) => {
@@ -53,7 +53,7 @@ const useInterview = () => {
     } finally {
       setLoading(false);
     }
-    return response.interviewReport;
+    return response?.interviewReport ?? null;
   };
 
   const getReports = async () => {
@@ -64,11 +64,12 @@ const useInterview = () => {
       setReports(response.interviewReports);
     } catch (error) {
       console.log(error);
+      setReports([]);
     } finally {
       setLoading(false);
     }
 
-    return response.interviewReports;
+    return response?.interviewReports ?? [];
   };
 
   const getResumePdf = async (interviewReportId) => {
