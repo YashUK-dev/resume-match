@@ -6,13 +6,19 @@ import useAuth from "../hooks/useAuth.js";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const navigate = useNavigate();
   const { loading, handleLogin } = useAuth();
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    await handleLogin({ email, password }); // ✅ fixed typo: emai → email
-    navigate("/");
+    setError("");
+    const result = await handleLogin({ email, password });
+    if (result?.ok) {
+      navigate("/");
+    } else {
+      setError(result?.message || "Login failed");
+    }
   };
 
   // ✅ early return comes AFTER all hook declarations
@@ -31,6 +37,11 @@ const Login = () => {
         <p className="form-subtitle">Sign in to your account to continue.</p>
 
         <form onSubmit={submitHandler}>
+          {error && (
+            <p className="form-error" role="alert" style={{ color: "#f87171", marginBottom: "0.75rem" }}>
+              {error}
+            </p>
+          )}
           <div className="input-group">
             <label htmlFor="email">Email</label>
             <input

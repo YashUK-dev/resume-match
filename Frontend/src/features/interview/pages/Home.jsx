@@ -14,7 +14,7 @@ const Home = () => {
   const navigate = useNavigate();
 
   const handleGenerateReport = async () => {
-    const file = resumeRef.current?.files[0];
+    const file = resumeFile || resumeRef.current?.files[0];
     const data = await generateReport({
       jobDescription,
       selfDescription,

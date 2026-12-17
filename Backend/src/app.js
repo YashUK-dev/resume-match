@@ -18,7 +18,7 @@ app.use(cookieParser());
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim().replace(/\/+$/, ""));
 
 app.use(
   cors({
@@ -43,7 +43,11 @@ const apiLimiter = rateLimit({
 });
 app.use("/api", apiLimiter);
 
-// Health check endpoint for hosting platforms
+// Root & health check endpoints
+app.get("/", (req, res) => {
+  res.status(200).json({ status: "ok", message: "Resume Match API is running" });
+});
+
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });

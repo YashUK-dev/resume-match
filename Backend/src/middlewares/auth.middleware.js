@@ -2,7 +2,12 @@ const jwt = require("jsonwebtoken");
 const blackListTokenModel = require("../models/blacklist.model");
 
 async function authUser(req, res, next) {
-  const token = req.cookies.token;
+  const authHeader = req.headers.authorization;
+  const bearerToken =
+    authHeader && authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : null;
+  const token = req.cookies.token || bearerToken;
   if (!token) {
     return res.status(401).json({ message: "Token Not Provided" });
   }

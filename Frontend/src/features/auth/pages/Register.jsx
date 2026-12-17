@@ -10,15 +10,21 @@ const Register = () => {
   const [username, setusername] = useState("");
   const [email, setemail] = useState("");
   const [password, setpassword] = useState("");
+  const [error, setError] = useState("");
 
+  const navigate = useNavigate();
   const { loading, handleRegister } = useAuth();
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    await handleRegister({ username, email, password });
-    navigate("/");
+    setError("");
+    const result = await handleRegister({ username, email, password });
+    if (result?.ok) {
+      navigate("/");
+    } else {
+      setError(result?.message || "Registration failed");
+    }
   };
-  const navigate = useNavigate();
 
   return (
     <main>
@@ -27,6 +33,11 @@ const Register = () => {
         <p className="form-subtitle">Join us — it only takes a minute.</p>
 
         <form onSubmit={submitHandler}>
+          {error && (
+            <p className="form-error" role="alert" style={{ color: "#f87171", marginBottom: "0.75rem" }}>
+              {error}
+            </p>
+          )}
           <div className="input-row">
             <div className="input-group">
               <label htmlFor="firstName">Username</label>
@@ -118,8 +129,8 @@ const Register = () => {
             <a href="/privacy">Privacy Policy</a>.
           </p>
 
-          <button type="submit" className="primary-button">
-            Create account
+          <button type="submit" className="primary-button" disabled={loading}>
+            {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
 

@@ -7,6 +7,9 @@ export async function register({ username, email, password }) {
       email,
       password,
     });
+    if (response.data?.token) {
+      localStorage.setItem("token", response.data.token);
+    }
     return response.data;
   } catch (error) {
     console.error("Registration failed:", error);
@@ -20,6 +23,9 @@ export async function login({ email, password }) {
       email,
       password,
     });
+    if (response.data?.token) {
+      localStorage.setItem("token", response.data.token);
+    }
     return response.data;
   } catch (error) {
     console.error("Login failed:", error);
@@ -29,10 +35,12 @@ export async function login({ email, password }) {
 
 export async function logout() {
   try {
-    const response = await api.get("/api/auth/logout");
+    await api.get("/api/auth/logout");
   } catch (error) {
     console.error("Logout failed:", error);
     throw error;
+  } finally {
+    localStorage.removeItem("token");
   }
 }
 
